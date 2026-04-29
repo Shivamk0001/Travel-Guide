@@ -56,55 +56,36 @@ const SignIn = () => {
         dispatch({ type: "SET_FIELD", field: e.target.name, value: e.target.value });
     };
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        const { email, password, users, rememberMe } = state;
+    const handleSubmit = async (e) => {
+  e.preventDefault();
 
-        if (!email || !password) {
-            dispatch({ type: "LOGIN_FAILURE", error: "Please fill in all fields." });
-            return;
-        }
+  if (!state.email || !state.password) {
+    dispatch({ type: "LOGIN_FAILURE", error: "Please fill all fields" });
+    return;
+  }
 
-        const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
-        if (!emailRegex.test(email)) {
-            dispatch({ type: "LOGIN_FAILURE", error: "Please enter a valid email address." });
-            return;
-        }
+  try {
+    const res = await axios.post("http://localhost:5000/api/auth/login", {
+      email: state.email,
+      password: state.password
+    });
 
-        if (password.length < 6) {
-            dispatch({ type: "LOGIN_FAILURE", error: "Password must be at least 6 characters." });
-            return;
-        }
+    // 🔐 token save
+    localStorage.setItem("token", res.data.token);
 
-        const user = users.find((u) => u.email === email && u.password === password);
-        const adminUser = admin.find((a) => a.email === email && a.password === password);
+    toast.success("Login successful 🔥");
 
-        if (user || adminUser) {
-            dispatch({ type: "LOGIN_SUCCESS" });
-            toast.success(`${adminUser ? "Admin" : "User"} login successful!`, { duration: 2000 });
+    setIsLoggedIn(true);
+    navigate("/");
 
-            if (rememberMe) {
-                localStorage.setItem("rememberEmail", email);
-                localStorage.setItem("rememberPassword", password);
-            } else {
-                localStorage.removeItem("rememberEmail");
-                localStorage.removeItem("rememberPassword");
-            }
-
-            if (adminUser) {
-                dispatch({ type: "SET_ADMIN", value: true });
-                setIsAdminLoggedIn(true);
-                setUserDetails({ email, password, adminUser });
-                navigate("/admin-dash");
-            } else {
-                setIsLoggedIn(true);
-                setUserDetails({ email, password, user });
-                navigate("/");
-            }
-        } else {
-            dispatch({ type: "LOGIN_FAILURE", error: "Invalid username or password." });
-        }
-    };
+  } catch (error) {
+    console.error(error);
+    dispatch({
+      type: "LOGIN_FAILURE",
+      error: error.response?.data || "Login failed"
+    });
+  }
+};
 
     return (
         <Box sx={{ width: "100%", height: "100vh", display: "flex", justifyContent: "center", alignItems: "center", backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),url(${Login})`, backgroundSize: "cover", backgroundPosition: "center" }}>

@@ -83,34 +83,27 @@ const SignUp = () => {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validateForm()) return;
+  e.preventDefault();
+  if (!validateForm()) return;
 
-    const data = {
-      username: state.username,
+  try {
+    const res = await axios.post("http://localhost:5000/api/auth/signup", {
+      name: state.username,
       email: state.email,
-      contact: state.contact,
-      password: state.password,
-    };
+      password: state.password
+    });
 
-    try {
-      // const existingUser = await axios.get(`http://localhost:5000/users?email=${state.email}`);
-      const existingUser = await axios.get(`http://localhost:5000/users?email=${state.email}`);
-      if (existingUser.data.length > 0) {
-        dispatch({ type: "SET_ERROR", value: "User with this email already exists!" });
-        return;
-      }
+    toast.success("Signup successful 🔥");
+    setTimeout(() => navigate("/login"), 1500);
 
-      // await axios.post("http://localhost:5000/users", data, { headers: { "Content-Type": "application/json" } });
-      await axios.post("http://localhost:5000/users", data, { headers: { "Content-Type": "application/json" } });
-      dispatch({ type: "SET_SUCCESS", value: "Sign up successful!" });
-      toast.success("Sign Up successful!",{duration: 2000});
-      setTimeout(() => navigate("/login"), 2000);
-    } catch (error) {
-      console.error("Signup error:", error);
-      dispatch({ type: "SET_ERROR", value: "Signup failed! Please try again." });
-    }
-  };
+  } catch (error) {
+    console.error(error);
+    dispatch({
+      type: "SET_ERROR",
+      value: error.response?.data || "Signup failed"
+    });
+  }
+};
 
   return (
     <Box

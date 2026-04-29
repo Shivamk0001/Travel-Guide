@@ -1,25 +1,28 @@
-// const jsonServer = require("json-server");
-// const server = jsonServer.create();
-// const router = jsonServer.router("api.json");
-// const middlewares = jsonServer.defaults();
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./config/db.js";
 
-// server.use(middlewares);
-// server.use(router);
+import authRoutes from "./routes/authRoutes.js";
+import placeRoutes from "./routes/placeRoutes.js";
 
-// const PORT = process.env.PORT || 5000;
-// server.listen(PORT, () => {
-//   console.log(`JSON Server is running on port ${PORT}`);
-// });
+dotenv.config();
+connectDB();
 
-import jsonServer from "json-server";
-const server = jsonServer.create();
-const router = jsonServer.router("api.json");
-const middlewares = jsonServer.defaults();
+const app = express();
 
-server.use(middlewares);
-server.use(router);
+app.use(cors());
+app.use(express.json());
+
+app.use("/api/auth", authRoutes);
+app.use("/api/places", placeRoutes);
+
+app.get("/", (req, res) => {
+  res.send("API Running...");
+});
 
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`JSON Server is running on port ${PORT}`);
+
+app.listen(PORT, () => {
+  console.log(`Server running on ${PORT}`);
 });
